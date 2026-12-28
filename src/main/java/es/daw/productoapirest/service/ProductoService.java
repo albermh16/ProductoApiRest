@@ -11,10 +11,8 @@ import es.daw.productoapirest.repository.ProductoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.util.ReflectionUtils;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -143,48 +141,56 @@ public class ProductoService {
      * @return
      */
     @Transactional
-    public Optional<ProductoDTO> updateParcial(String codigo, Map<String,Object> camposActualizados) {
+    public Optional<ProductoDTO> updateParcial(String codigo, Map<String, Object> camposActualizados) {
         Producto producto = productoRepository.findByCodigo(codigo)
-                .orElseThrow(() -> new ProductoNotFoundException("Producto con codigo "+codigo+" no encontrado"));
+                .orElseThrow(() -> new ProductoNotFoundException("Producto con codigo " + codigo + " no encontrado"));
 
-        /*
-            REFLEXIÓN!!!!
-            Se utiliza para acceder y manipular campos (atributos) de una clase mediante la reflexión.
-            La reflexión es una poderosa característica de Java que te permite inspeccionar, analizar y
-            modificar la estructura y el comportamiento de clases, métodos, constructores y
-            campos en tiempo de ejecución.
-         */
-        camposActualizados.forEach((key, value) -> {
+        if (camposActualizados == null || camposActualizados.isEmpty()) {
+            throw new IllegalArgumentException("Debes indicar al menos un campo para actualizar.");
+        }
 
-            // CASO ESPECIAL: campo virtual "codigoFabricante"
-            if ("codigoFabricante".equals(key)) {
-                Integer idFabricante = objectMapper.convertValue(value, Integer.class);
-
-                Fabricante fabricante = fabricanteRepository.findById(idFabricante)
-                        .orElseThrow(() -> new IllegalArgumentException(
-                                "Fabricante no encontrado con id: " + idFabricante));
-
-                producto.setFabricante(fabricante);
-                return; // saltamos al siguiente campo
+        for (String field : camposActualizados.keySet()) {
+            if (!List.of("nombre", "precio", "codigo", "codigoFabricante").contains(field)) {
+                throw new IllegalArgumentException("Campo no válido: " + field);
             }
+        }
 
-            // Resto de campos: usar reflexión
-            Field field = ReflectionUtils.findField(Producto.class, key);
-
-            if (field != null) {
-                field.setAccessible(true);
-                Object valorConvertido = objectMapper.convertValue(value, field.getType());
-                ReflectionUtils.setField(field, producto, valorConvertido);
-            } else {
-                throw new IllegalArgumentException("Campo no válido: " + key);
+        if (camposActualizados.containsKey("nombre")) {
+            Object value = camposActualizados.get("nombre");
+            if (!(value instanceof String nombre) || nombre.isBlank()) {
+                throw new IllegalArgumentException("El nombre no puede estar vacío.");
             }
-        });
+            producto.setNombre(nombre);
+        }
 
-        Producto productoSalvado = productoRepository.save(producto);
-        return Optional.of(productoMapper.toDto(productoSalvado));
+        if (camposActualizados.containsKey("precio")) {
+            java.math.BigDecimal precio = objectMapper.convertValue(camposActualizados.get("precio"), java.math.BigDecimal.class);
+            if (precio == null || precio.compareTo(new java.math.BigDecimal("100.00")) < 0) {
+                throw new IllegalArgumentException("El precio debe ser igual o superior a 100.");
+            }
+            producto.setPrecio(precio);
+        }
 
+        if (camposActualizados.containsKey("codigo")) {
+            Object value = camposActualizados.get("codigo");
+            if (!(value instanceof String code) || !code.matches("^[0-9]{3}[A-Z]$")) {
+                throw new IllegalArgumentException("El código debe tener 3 dígitos y una letra mayúscula.");
+            }
+            producto.setCodigo(code);
+        }
 
+        if (camposActualizados.containsKey("codigoFabricante")) {
+            Integer idFabricante = objectMapper.convertValue(camposActualizados.get("codigoFabricante"), Integer.class);
+            if (idFabricante == null) {
+                throw new IllegalArgumentException("El código del fabricante es obligatorio.");
+            }
+            Fabricante fabricante = fabricanteRepository.findById(idFabricante)
+                    .orElseThrow(() -> new IllegalArgumentException("Fabricante no encontrado con id: " + idFabricante));
+            producto.setFabricante(fabricante);
+        }
 
+        Producto saved = productoRepository.save(producto);
+        return Optional.of(productoMapper.toDto(saved));
     }
 
     @Transactional
