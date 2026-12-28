@@ -70,7 +70,7 @@ public class ProductoController {
     // Encontrar producto por código
     @GetMapping("/{codigo}")
     @PreAuthorize("permitAll()")
-    public ResponseEntity<ProductoDTO> findByCodigo(@PathVariable String codigo) {
+    public ResponseEntity<ProductoDTO> findByCodigo(@PathVariable @Pattern(regexp = "^[0-9]{3}[A-Z]$") String codigo) {
         Optional<ProductoDTO> prodDTO = productoService.findByCodigo(codigo);
 
         if (prodDTO.isPresent()) {
@@ -98,9 +98,8 @@ public class ProductoController {
     @DeleteMapping("/{codigo}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable
-                              @Pattern(regexp = "^[0-9]{3}[A-Z]{1}$",
-                                      message="El código debe tener 3 dígitos + 1 letra May al final"
-                              )
+                              @Pattern(regexp = "^[0-9]{3}[A-Z]$",
+                                      message = "El código debe tener 3 dígitos y una letra mayúscula")
                                            String codigo) {
 //        if (productoService.deleteByCodigo(codigo))
 //            return ResponseEntity.noContent().build(); // 204... ok!
@@ -126,7 +125,7 @@ public class ProductoController {
     @PutMapping("/{codigo}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProductoDTO> update(
-            @PathVariable String codigo,
+            @PathVariable @Pattern(regexp = "^[0-9]{3}[A-Z]$") String codigo,
             @Valid @RequestBody ProductoDTO productoDTO
     ) {
 
@@ -139,7 +138,7 @@ public class ProductoController {
 
     @PatchMapping("/{codigo}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ProductoDTO> updateParcial(@Valid @RequestBody Map<String,Object> camposActualizados, @PathVariable String codigo) {
+    public ResponseEntity<ProductoDTO> updateParcial(@Valid @RequestBody Map<String,Object> camposActualizados, @PathVariable @Pattern(regexp = "^[0-9]{3}[A-Z]$") String codigo) {
 
         ProductoDTO updated = productoService.updateParcial(codigo, camposActualizados)
                 .orElseThrow(() -> new es.daw.productoapirest.exception.ProductoNotFoundException(
@@ -149,7 +148,7 @@ public class ProductoController {
 
     @PatchMapping("/dto/{codigo}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ProductoDTO> updateParcial(@Valid @RequestBody ProductoDTO productoDTO, @PathVariable String codigo) {
+    public ResponseEntity<ProductoDTO> updateParcial(@Valid @RequestBody ProductoDTO productoDTO, @PathVariable @Pattern(regexp = "^[0-9]{3}[A-Z]$") String codigo) {
 
         ProductoDTO updated = productoService.updateParcialdto(codigo, productoDTO)
                 .orElseThrow(() -> new es.daw.productoapirest.exception.ProductoNotFoundException(
