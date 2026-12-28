@@ -108,6 +108,19 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    void loginRejectsIncorrectCredentials() throws Exception {
+        mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "unknown-user",
+                                  "password": "wrong-password"
+                                }
+                                """))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void invalidBearerTokenIsRejected() throws Exception {
         mockMvc.perform(get("/api/productos")
                         .header("Authorization", "Bearer invalid.token.value"))
