@@ -130,13 +130,10 @@ public class ProductoController {
             @Valid @RequestBody ProductoDTO productoDTO
     ) {
 
-        Optional<ProductoDTO> dto = productoService.update(codigo, productoDTO);
-
-        if (dto.isPresent()) {
-            return ResponseEntity.ok(dto.get());
-        }
-
-        return ResponseEntity.notFound().build();
+        ProductoDTO updated = productoService.update(codigo, productoDTO)
+                .orElseThrow(() -> new es.daw.productoapirest.exception.ProductoNotFoundException(
+                        "Producto con codigo " + codigo + " no encontrado"));
+        return ResponseEntity.ok(updated);
 
     }
 
@@ -144,26 +141,20 @@ public class ProductoController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProductoDTO> updateParcial(@Valid @RequestBody Map<String,Object> camposActualizados, @PathVariable String codigo) {
 
-        Optional<ProductoDTO> dto = productoService.updateParcial(codigo, camposActualizados);
-
-        if (dto.isPresent()) {
-            return ResponseEntity.ok(dto.get());
-        }
-
-        return ResponseEntity.notFound().build();
+        ProductoDTO updated = productoService.updateParcial(codigo, camposActualizados)
+                .orElseThrow(() -> new es.daw.productoapirest.exception.ProductoNotFoundException(
+                        "Producto con codigo " + codigo + " no encontrado"));
+        return ResponseEntity.ok(updated);
     }
 
     @PatchMapping("/dto/{codigo}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProductoDTO> updateParcial(@Valid @RequestBody ProductoDTO productoDTO, @PathVariable String codigo) {
 
-        Optional<ProductoDTO> dto = productoService.updateParcialdto(codigo, productoDTO);
-
-        if (dto.isPresent()) {
-            return ResponseEntity.ok(dto.get());
-        }
-
-        return ResponseEntity.notFound().build();
+        ProductoDTO updated = productoService.updateParcialdto(codigo, productoDTO)
+                .orElseThrow(() -> new es.daw.productoapirest.exception.ProductoNotFoundException(
+                        "Producto con codigo " + codigo + " no encontrado"));
+        return ResponseEntity.ok(updated);
     }
 
 
