@@ -188,25 +188,21 @@ public class ProductoService {
     }
 
     @Transactional
+    @Transactional
     public Optional<ProductoDTO> updateParcialdto(String codigo, ProductoDTO productoDTO) {
         Producto producto = productoRepository.findByCodigo(codigo)
-                .orElseThrow(() -> new ProductoNotFoundException("Producto con codigo "+codigo+" no encontrado"));
+                .orElseThrow(() -> new ProductoNotFoundException("Producto con codigo " + codigo + " no encontrado"));
 
-        if (productoDTO.getNombre() != null) producto.setNombre(productoDTO.getNombre());
-        if (productoDTO.getPrecio() != null) producto.setPrecio(productoDTO.getPrecio());
-        if (productoDTO.getCodigo() != null) producto.setCodigo(productoDTO.getCodigo());
+        productoMapper.updateFromDto(productoDTO, producto);
 
-        if (productoDTO.getCodigoFabricante() != null){
-            Fabricante fab = fabricanteRepository.findById(productoDTO.getCodigoFabricante())
-                    .orElseThrow(() -> new RuntimeException("No se encontró el fabricante con codigo "+productoDTO.getCodigoFabricante()));
-            producto.setFabricante(fab);
+        if (productoDTO.getCodigoFabricante() != null) {
+            Fabricante fabricante = fabricanteRepository.findById(productoDTO.getCodigoFabricante())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Fabricante no encontrado con id: " + productoDTO.getCodigoFabricante()));
+            producto.setFabricante(fabricante);
         }
 
         Producto productoSalvado = productoRepository.save(producto);
         return Optional.of(productoMapper.toDto(productoSalvado));
-
-
-
     }
-
 }
