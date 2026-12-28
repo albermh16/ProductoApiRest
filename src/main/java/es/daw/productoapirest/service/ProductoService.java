@@ -198,6 +198,17 @@ public class ProductoService {
         Producto producto = productoRepository.findByCodigo(codigo)
                 .orElseThrow(() -> new ProductoNotFoundException("Producto con codigo " + codigo + " no encontrado"));
 
+        if (productoDTO.getNombre() != null && productoDTO.getNombre().isBlank()) {
+            throw new IllegalArgumentException("El nombre no puede estar vacío.");
+        }
+        if (productoDTO.getPrecio() != null
+                && productoDTO.getPrecio().compareTo(new java.math.BigDecimal("100.00")) < 0) {
+            throw new IllegalArgumentException("El precio debe ser igual o superior a 100.");
+        }
+        if (productoDTO.getCodigo() != null && !productoDTO.getCodigo().matches("^[0-9]{3}[A-Z]$")) {
+            throw new IllegalArgumentException("El código debe tener 3 dígitos y una letra mayúscula.");
+        }
+
         productoMapper.updateFromDto(productoDTO, producto);
 
         if (productoDTO.getCodigoFabricante() != null) {
