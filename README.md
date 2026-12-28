@@ -43,7 +43,9 @@ En Windows:
 
 La configuración actual usa el puerto `8082` y una base de datos H2 en memoria. Hibernate está configurado con `create-drop`, por lo que las tablas se recrean al arrancar y los datos no deben considerarse persistentes. Esta configuración es apropiada para desarrollo, no para producción.
 
-La consola H2 está habilitada en `/h2-console` en la configuración actual. No la expongas en un despliegue público.
+La consola H2 está habilitada en `/h2-console` para desarrollo local y no acepta conexiones remotas. No la expongas en un despliegue público.
+
+La aplicación necesita `JWT_SECRET`, una clave aleatoria codificada en Base64 de al menos 32 bytes, para firmar tokens. Copia `.env.example` a `.env` y sustituye el valor de ejemplo por una clave propia. `.env` está excluido de Git; no subas nunca el secreto. `JWT_EXPIRATION` indica la duración del token en horas (por defecto, 2).
 
 ## Endpoints principales
 
@@ -69,14 +71,23 @@ El DTO usa los campos `nombre`, `precio`, `codigo` y `codigoFabricante`. Este ej
 {
   "nombre": "Teclado",
   "precio": 129.99,
-  "codigo": "A123",
+  "codigo": "123A",
   "codigoFabricante": 1
 }
 ```
 
+## Seguridad y permisos
+
+- Las consultas de productos son públicas.
+- Crear productos requiere autenticación.
+- Actualizar, actualizar parcialmente y borrar productos requiere el rol `ADMIN`.
+- El registro público siempre asigna `ROLE_USER`; el rol enviado por el cliente se ignora.
+- Los códigos de producto siguen el formato de tres dígitos y una letra mayúscula (por ejemplo, `123A`).
+- Los errores de validación devuelven `400`, los recursos inexistentes `404` y los conflictos de integridad `409`, sin exponer detalles internos del servidor.
+
 ## Pruebas
 
-El árbol actual contiene la clase de prueba de contexto de Spring Boot. No se debe interpretar como cobertura de reglas de negocio. La siguiente mejora técnica recomendada es añadir pruebas unitarias del servicio y pruebas de integración de los endpoints principales.
+La suite incluye pruebas de servicio para consulta, creación, eliminación y actualizaciones parciales. La automatización de GitHub Actions ejecuta `clean test` con Java 21 en cada push a ramas `main` y `maintenance/**`, y en pull requests hacia `main`.
 
 ```bash
 ./mvnw test
@@ -97,9 +108,8 @@ src/main/java/es/daw/productoapirest/
 └── service/
 ```
 
-## Mejoras pendientes
+## Limitaciones conocidas
 
-- Añadir pruebas de negocio y de seguridad.
-- Revisar los permisos efectivos de todos los endpoints, especialmente borrado y actualizaciones parciales.
-- Mantener la consola H2 restringida al desarrollo.
-- Externalizar cualquier secreto y separar la configuración de desarrollo de la de producción.
+- H2 con `create-drop` es una configuración de desarrollo: los datos se recrean al arrancar.
+- No se ha configurado una base de datos de producción ni se ha probado un despliegue externo.
+- El endpoint de registro crea usuarios normales; la asignación de administradores debe hacerse mediante un proceso controlado, nunca desde el registro público.
