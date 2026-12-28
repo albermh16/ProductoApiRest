@@ -41,15 +41,13 @@ public class User implements UserDetails {
     }
 
     public void addRole(Role role) {
+        // User.roles is the owning side of the relationship.
+        // Avoid initializing Role.users here: it is lazy and inverse-only.
         roles.add(role);
-        //role.getUsers().add(this);
-        role.addUser(this);
     }
 
     public void removeRole(Role role) {
         roles.remove(role);
-        //role.getUsers().remove(this);
-        role.removeUser(this);
     }
 
 
