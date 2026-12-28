@@ -91,7 +91,7 @@ class ProductoServiceTest {
         when(fabricanteRepository.findById(99)).thenReturn(Optional.empty());
         dto.setCodigoFabricante(99);
 
-        assertTrue(productoService.create(dto).isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> productoService.create(dto));
         verify(productoRepository, never()).save(any(Producto.class));
     }
 
