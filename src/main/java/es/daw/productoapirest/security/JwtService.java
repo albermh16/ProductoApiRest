@@ -33,9 +33,10 @@ public class JwtService {
 //    @Value("${jwt.expiration}")
 //    private String expiration;
 
-    @Value("${JWT_SECRET}")
+    @Value("${JWT_SECRET:${jwt.secret:}}")
     private String secret;
-    @Value("${JWT_EXPIRATION}")
+
+    @Value("${JWT_EXPIRATION:${jwt.expiration:2}}")
     private String expiration;
 
 
@@ -56,7 +57,15 @@ public class JwtService {
      */
     private SecretKey getSigningKey() {
         //return SECRET_KEY;
-        byte[] keyBytes = Decoders.BASE64.decode(secret);
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException("JWT_SECRET debe configurarse con una clave Base64 segura.");
+        }
+        byte[] keyBytes;
+        try {
+            keyBytes = Decoders.BASE64.decode(secret);
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalStateException("JWT_SECRET debe ser una clave Base64 válida.", ex);
+        }
         return Keys.hmacShaKeyFor(keyBytes);
 
     }
@@ -83,11 +92,23 @@ public class JwtService {
                 .subject(userDetails.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))
                 //.expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60)) // 1 hora
-                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * Integer.parseInt(expiration)))
+                .expiration(new Date(System.currentTimeMillis() + 1000L * 60 * 60 * parseExpirationHours()))
                 .signWith(getSigningKey(), Jwts.SIG.HS256)
                 .compact();
     }
 
+
+    private long parseExpirationHours() {
+        try {
+            long hours = Long.parseLong(expiration);
+            if (hours <= 0 || hours > 24L * 365) {
+                throw new IllegalStateException("JWT_EXPIRATION debe estar entre 1 y 8760 horas.");
+            }
+            return hours;
+        } catch (NumberFormatException ex) {
+            throw new IllegalStateException("JWT_EXPIRATION debe expresarse en horas.", ex);
+        }
+    }
 
     // -------------------------------- PROCESAR, LEER EL TOKEN ------------------
     public String extractUsername(String token) {
