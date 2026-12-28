@@ -148,7 +148,7 @@ public class ProductoController {
 
     @PatchMapping("/dto/{codigo}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ProductoDTO> updateParcial(@Valid @RequestBody ProductoDTO productoDTO, @PathVariable @Pattern(regexp = "^[0-9]{3}[A-Z]$") String codigo) {
+    public ResponseEntity<ProductoDTO> updateParcial(@RequestBody ProductoDTO productoDTO, @PathVariable @Pattern(regexp = "^[0-9]{3}[A-Z]$") String codigo) {
 
         ProductoDTO updated = productoService.updateParcialdto(codigo, productoDTO)
                 .orElseThrow(() -> new es.daw.productoapirest.exception.ProductoNotFoundException(
