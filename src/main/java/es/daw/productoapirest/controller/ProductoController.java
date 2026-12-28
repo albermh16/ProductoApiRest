@@ -1,12 +1,10 @@
 package es.daw.productoapirest.controller;
 
 import es.daw.productoapirest.dto.ProductoDTO;
-import es.daw.productoapirest.repository.ProductoRepository;
 import es.daw.productoapirest.service.ProductoService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -71,6 +69,7 @@ public class ProductoController {
 
     // Encontrar producto por código
     @GetMapping("/{codigo}")
+    @PreAuthorize("permitAll()")
     public ResponseEntity<ProductoDTO> findByCodigo(@PathVariable String codigo) {
         Optional<ProductoDTO> prodDTO = productoService.findByCodigo(codigo);
 
@@ -97,6 +96,7 @@ public class ProductoController {
 
     // PENDIENTE CAPTURAR EXCEPTION ConstraintViolationException
     @DeleteMapping("/{codigo}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable
                               @Pattern(regexp = "^[0-9]{3}[A-Z]{1}$",
                                       message="El código debe tener 3 dígitos + 1 letra May al final"
@@ -140,6 +140,7 @@ public class ProductoController {
     }
 
     @PatchMapping("/{codigo}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProductoDTO> updateParcial(@Valid @RequestBody Map<String,Object> camposActualizados, @PathVariable String codigo) {
 
         Optional<ProductoDTO> dto = productoService.updateParcial(codigo, camposActualizados);
@@ -152,6 +153,7 @@ public class ProductoController {
     }
 
     @PatchMapping("/dto/{codigo}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProductoDTO> updateParcial(@Valid @RequestBody ProductoDTO productoDTO, @PathVariable String codigo) {
 
         Optional<ProductoDTO> dto = productoService.updateParcialdto(codigo, productoDTO);
