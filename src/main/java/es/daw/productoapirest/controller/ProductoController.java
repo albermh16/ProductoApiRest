@@ -112,6 +112,7 @@ public class ProductoController {
     }
 
     @GetMapping("/parse-int")
+    @PreAuthorize("permitAll()")
     public String parseInteger(@RequestParam(name="numero",defaultValue = "666")
                                //int number){
                                    String number) {
@@ -168,6 +169,7 @@ public class ProductoController {
 
     // ---------------- CONF -------------------------
     @GetMapping("/values-conf")
+    @PreAuthorize("hasRole('ADMIN')")
     public Map<String,String> values(){
         Map<String,String> json = new HashMap<>();
         json.put("code",code_conf);
@@ -177,6 +179,7 @@ public class ProductoController {
 
 
     @GetMapping("/values-conf2")
+    @PreAuthorize("hasRole('ADMIN')")
     public Map<String,String> values(@Value("${config.daw.code}") String code, @Value("${config.daw.message}") String message){
         Map<String,String> json = new HashMap<>();
         json.put("code",code);
