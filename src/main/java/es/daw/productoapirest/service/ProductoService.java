@@ -161,7 +161,7 @@ public class ProductoService {
                 Integer idFabricante = objectMapper.convertValue(value, Integer.class);
 
                 Fabricante fabricante = fabricanteRepository.findById(idFabricante)
-                        .orElseThrow(() -> new RuntimeException(
+                        .orElseThrow(() -> new IllegalArgumentException(
                                 "Fabricante no encontrado con id: " + idFabricante));
 
                 producto.setFabricante(fabricante);
@@ -187,7 +187,6 @@ public class ProductoService {
 
     }
 
-    @Transactional
     @Transactional
     public Optional<ProductoDTO> updateParcialdto(String codigo, ProductoDTO productoDTO) {
         Producto producto = productoRepository.findByCodigo(codigo)
