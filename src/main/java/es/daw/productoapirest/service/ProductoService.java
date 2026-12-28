@@ -68,9 +68,9 @@ public class ProductoService {
 
         if (fabricanteOpt.isPresent()) {
             prodEntity.setFabricante(fabricanteOpt.get());
-        }else {
-            // propagar excepciones propias para indicar que el fabricante no existe...
-            return Optional.empty();
+        } else {
+            throw new IllegalArgumentException(
+                    "Fabricante no encontrado con id: " + productoDTO.getCodigoFabricante());
         }
 
         // Guardar el nuevo producto
