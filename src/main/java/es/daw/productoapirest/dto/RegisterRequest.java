@@ -1,27 +1,19 @@
 package es.daw.productoapirest.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Data
 public class RegisterRequest {
-    @NotBlank(message="El nombre de usuario es obligatorio")
+    @NotBlank(message = "El nombre de usuario es obligatorio")
+    @Size(min = 3, max = 50, message = "El nombre de usuario debe tener entre 3 y 50 caracteres")
     private String username;
-    @NotBlank(message="La contraseña es obligatoria")
+
+    @NotBlank(message = "La contraseña es obligatoria")
+    @Size(min = 8, max = 72, message = "La contraseña debe tener entre 8 y 72 caracteres")
     private String password;
 
-    private String role; // pendiente!!!!.... poder dar de alta un usuario con más de un role
-
-//    private List<String> roles = new ArrayList<>(); // lista vacía
-
-    /*
-    {
-        "username": "pepe",
-        "password": "1324",
-        "roles": ["admin","editor"]
-    }
-     */
+    // Kept for backwards compatibility with existing clients; public registration ignores it.
+    private String role;
 }
