@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ReflectionUtils;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.Field;
 import java.util.List;
@@ -34,11 +35,13 @@ public class ProductoService {
     //.....
 //    }
 
+    @Transactional(readOnly = true)
     public List<ProductoDTO> findAll() {
         List<Producto> productosEntities = productoRepository.findAll();
         return productoMapper.toDtos(productosEntities);
     }
 
+    @Transactional(readOnly = true)
     public Optional<ProductoDTO> findByCodigo(String codigo) {
         // El repository siempre devuelve un optional!!!!
         Optional<Producto> productoEntity = productoRepository.findByCodigo(codigo);
@@ -54,6 +57,7 @@ public class ProductoService {
 
     // PENDIENTE!!!
     // ENDPOINT PARA CREAR PRODUCTO CON ID FABRICANTE POR DEFECTO A 1!!!
+    @Transactional
     public Optional<ProductoDTO> create(ProductoDTO productoDTO) {
 
         // Convertir DTO a entidad JPA
@@ -79,6 +83,7 @@ public class ProductoService {
 
     }
 
+    @Transactional
     public void deleteByCodigo(String codigo){
     //public boolean deleteByCodigo(String codigo){
 //        Optional<Producto> productoEntity = productoRepository.findByCodigo(codigo);
@@ -106,6 +111,7 @@ public class ProductoService {
     }
 
 
+    @Transactional
     public Optional<ProductoDTO> update(String codigo, ProductoDTO productoDTO) {
     //public void update(String codigo, ProductoDTO productoDTO) {
 
@@ -118,13 +124,9 @@ public class ProductoService {
 
         // asignar el fabricante..
         Optional<Fabricante> fabricanteOpt = fabricanteRepository.findById(productoDTO.getCodigoFabricante());
-        if (fabricanteOpt.isPresent()) {
-            producto.setFabricante(fabricanteOpt.get());
-        }
-        else{
-            // PENDIENTE: LANZAR FABRICANTE NOT FOUND EXCEPTION....
-            // return Optional.empty();
-        }
+        Fabricante fabricante = fabricanteOpt.orElseThrow(() ->
+                new IllegalArgumentException("Fabricante no encontrado con id: " + productoDTO.getCodigoFabricante()));
+        producto.setFabricante(fabricante);
 
         Producto productoSalvado = productoRepository.save(producto);
 
@@ -140,6 +142,7 @@ public class ProductoService {
      * @param camposActualizados
      * @return
      */
+    @Transactional
     public Optional<ProductoDTO> updateParcial(String codigo, Map<String,Object> camposActualizados) {
         Producto producto = productoRepository.findByCodigo(codigo)
                 .orElseThrow(() -> new ProductoNotFoundException("Producto con codigo "+codigo+" no encontrado"));
@@ -184,6 +187,7 @@ public class ProductoService {
 
     }
 
+    @Transactional
     public Optional<ProductoDTO> updateParcialdto(String codigo, ProductoDTO productoDTO) {
         Producto producto = productoRepository.findByCodigo(codigo)
                 .orElseThrow(() -> new ProductoNotFoundException("Producto con codigo "+codigo+" no encontrado"));
